@@ -1,40 +1,38 @@
 {
-    "name": "laravel/laravel",
+    "name": "microweber/laravel-package-server",
     "type": "project",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
+    "description": "Microweber package/marketplace server (Satis-based).",
+    "keywords": ["framework", "laravel", "microweber", "packages"],
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "czproject/git-php": "^4.0",
-        "darthsoup/laravel-whmcs": "^0.3.1",
+        "czproject/git-php": "^4.3",
+        "darthsoup/laravel-whmcs": "^1.4",
         "erusev/parsedown": "^1.7",
-        "fruitcake/laravel-cors": "^2.0",
-        "glorand/laravel-model-settings": "^4.4",
-        "graham-campbell/github": "^11.0",
-        "guzzlehttp/guzzle": "^7.0.1",
-        "joelbutcher/socialstream": "^3.2",
-        "laravel/fortify": "^1.8",
-        "laravel/framework": "^8.75",
-        "laravel/horizon": "^5.9",
-        "laravel/jetstream": "^2.5",
-        "laravel/sanctum": "^2.11",
-        "laravel/telescope": "^4.9",
-        "laravel/tinker": "^2.5",
-        "livewire/livewire": "*",
-        "rappasoft/laravel-livewire-tables": "^2.7",
-        "symfony/filesystem": "^5.4",
-        "nette/schema": "1.3.0",
-        "symplify/git-wrapper": "^9.3"
+        "glorand/laravel-model-settings": "^8.0",
+        "graham-campbell/github": "^13.1",
+        "guzzlehttp/guzzle": "^7.8",
+        "joelbutcher/socialstream": "^6.3",
+        "laravel/fortify": "^1.25",
+        "laravel/framework": "^11.9",
+        "laravel/horizon": "^5.30",
+        "laravel/jetstream": "^5.3",
+        "laravel/sanctum": "^4.0",
+        "laravel/telescope": "^5.2",
+        "laravel/tinker": "^2.9",
+        "livewire/livewire": "^3.5",
+        "nette/schema": "^1.3",
+        "rappasoft/laravel-livewire-tables": "^3.4",
+        "symfony/filesystem": "^7.0"
     },
     "require-dev": {
-        "facade/ignition": "*",
-        "fakerphp/faker": "^1.9.1",
-        "laravel/sail": "^1.0.1",
-        "mockery/mockery": "^1.4.4",
-        "nascent-africa/jetstrap": "^2.5",
-        "nunomaduro/collision": "*",
-        "phpunit/phpunit": "*"
+        "fakerphp/faker": "^1.23",
+        "laravel/pail": "^1.1",
+        "laravel/pint": "^1.16",
+        "laravel/sail": "^1.29",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.1",
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "psr-4": {
@@ -74,8 +72,15 @@
     "config": {
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        },
+        "audit": {
+            "block-insecure": false
+        }
     },
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true
 }
