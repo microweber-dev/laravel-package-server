@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use JoelButcher\Socialstream\HasConnectedAccounts;
 use JoelButcher\Socialstream\SetsProfilePhotoFromUrl;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -16,9 +18,7 @@ class User extends Authenticatable
 {
     use HasApiTokens;
     use HasFactory;
-    use HasProfilePhoto {
-        getProfilePhotoUrlAttribute as getPhotoUrl;
-    }
+    use HasProfilePhoto;
     use HasTeams;
     use HasConnectedAccounts;
     use Notifiable;
@@ -67,15 +67,22 @@ class User extends Authenticatable
     /**
      * Get the URL to the user's profile photo.
      *
-     * @return string
+     * Jetstream v5 moved this to an Attribute accessor. We keep the original
+     * behaviour: a Socialstream-sourced full URL in `profile_photo_path` is
+     * returned verbatim; otherwise fall back to the disk/default URL.
      */
-    public function getProfilePhotoUrlAttribute()
+    protected function profilePhotoUrl(): Attribute
     {
-        if (filter_var($this->profile_photo_path, FILTER_VALIDATE_URL)) {
-            return $this->profile_photo_path;
-        }
+        return Attribute::get(function (): string {
+            if ($this->profile_photo_path
+                && filter_var($this->profile_photo_path, FILTER_VALIDATE_URL)) {
+                return $this->profile_photo_path;
+            }
 
-        return $this->getPhotoUrl();
+            return $this->profile_photo_path
+                ? Storage::disk($this->profilePhotoDisk())->url($this->profile_photo_path)
+                : $this->defaultProfilePhotoUrl();
+        });
     }
 
     /**
