@@ -52,8 +52,8 @@ class UpdateTeamPackageManagerForm extends Component
 
         $this->team->settings()->apply((array)$this->settings);
 
-        $this->emit('saved');
-        $this->emit('refresh-navigation-menu');
+        $this->dispatch('saved');
+        $this->dispatch('refresh-navigation-menu');
     }
 
     public function regenerateToken()

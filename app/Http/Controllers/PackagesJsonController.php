@@ -326,6 +326,7 @@ class PackagesJsonController extends Controller
         $validateLicenses = [];
         if (isset($whmcsServer['id'])) {
             $validateLicenses = $this->validateLicenses($request, $whmcsServer['id']);
+
         }
 
         $hasValidLicenseFromCheck = (!empty($validateLicenses['valid_licenses']) ?? false);

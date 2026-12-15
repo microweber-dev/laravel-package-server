@@ -69,14 +69,23 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
     public $packageName;
 
     /**
+     * The git ref to build alone, e.g. refs/tags/1.2.3 or refs/heads/main (from a webhook). Null builds every
+     * branch and tag of the repository.
+     *
+     * @var string|null
+     */
+    public $ref;
+
+    /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct($packageId, $packageName)
+    public function __construct($packageId, $packageName, $ref = null)
     {
         $this->packageId = $packageId;
         $this->packageName = $packageName;
+        $this->ref = $ref ?: null;
     }
 
     /**
@@ -84,7 +93,28 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
      */
     public function uniqueId()
     {
-        return 'proc-pack-satis-' . $this->packageId;
+        return 'proc-pack-satis-' . $this->packageId . ($this->ref ? '-' . $this->ref : '');
+    }
+
+    /**
+     * The Composer constraint that selects only $this->ref in satis ("require"), or null to build everything.
+     */
+    public function refConstraint(): ?string
+    {
+        if (!$this->ref || !preg_match('~^refs/(tags|heads)/(.+)$~', $this->ref, $m)) {
+            return null;
+        }
+        $name = $m[2];
+        if ($m[1] === 'tags') {
+            // Only tags Composer reads as versions (1.2.3, v1.2.3, 1.2.3-beta1); other tags build nothing anyway.
+            return preg_match('~^v?\d+(\.\d+){0,3}(-?(alpha|beta|rc|patch|pl|p)\.?\d*)?$~i', $name) ? $name : null;
+        }
+        // Branches that look like versions (1.x, 2.0) are named <branch>-dev / <branch>.x-dev by Composer: build all.
+        if (preg_match('~^v?\d+(\.(\d+|x))*$~i', $name)) {
+            return null;
+        }
+
+        return 'dev-' . $name;
     }
 
     /**
@@ -98,6 +128,12 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
             ->with('credential')
             ->first();
 
+        if ($packageModel->clone_status == Package::CLONE_STATUS_RUNNING && $this->ref && $this->job) {
+            // A build of this package runs: build this ref after it instead of dropping it.
+            $this->release(60);
+            return;
+        }
+
         if ($packageModel->clone_status == Package::CLONE_STATUS_RUNNING) {
             // job already running
             $packageModel->clone_log = "Already running.";
@@ -108,7 +144,7 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
             ];
         }
 
-        $packageModel->clone_log = "Job is started.";
+        $packageModel->clone_log = "Job is started." . ($this->ref ? ' Ref: ' . $this->ref : '');
         $packageModel->clone_status = Package::CLONE_STATUS_RUNNING;
         $packageModel->save();
 
@@ -168,6 +204,13 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
             }
         }
 
+        // Only the pushed ref: satis builds just the versions "require" names (the others stay as they are).
+        $constraint = $this->refConstraint();
+        if ($constraint && $packageModel->name && str_contains($packageModel->name, '/')) {
+            $satisContent['require-all'] = false;
+            $satisContent['require'] = [$packageModel->name => $constraint];
+        }
+
         // Satis json
         $satisJson = json_encode($satisContent, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         $saitsRepositoryPath = RepositoryPathHelper::getRepositoriesSatisPath($packageModel->id);
@@ -204,8 +247,8 @@ class ProcessPackageSatis implements ShouldQueue, ShouldBeUnique
              }
          }*/
 
-        $packageModel->package_json = json_encode($packageJsonContent['packages'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-        $packageModel->clone_log = 'Done!';
+        // package_json is merged with the versions built before and trimmed in ProcessPackageSatisRsync.
+        $packageModel->clone_log = 'Done!' . ($this->ref ? ' Ref: ' . $this->ref : '');
         $packageModel->clone_status = Package::CLONE_STATUS_SUCCESS;
         $packageModel->save();
 

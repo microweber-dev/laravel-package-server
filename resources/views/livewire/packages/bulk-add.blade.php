@@ -46,7 +46,7 @@
 
             <div class="w-md-75 mt-4 mb-4">
                 <div class="form-group">
-                    <x-jet-label for="credential_id" value="{{ __('Which credentials should we use (optional)') }}" />
+                    <x-label for="credential_id" value="{{ __('Which credentials should we use (optional)') }}" />
                     <select id="credential_id" name="credential_id" wire:model.defer="credential_id" class="form-control">
                         <option value="">None</option>
                         @foreach($credentials as $credential)
@@ -59,7 +59,7 @@
             @error('team_owner_id') <div class="alert alert-danger">{{ $message }}</div> @enderror
            <div class="w-md-75 mt-4 mb-4">
                 <div class="form-group">
-                    <x-jet-label for="team_owner_id" value="{{ __('Owner Team') }}" />
+                    <x-label for="team_owner_id" value="{{ __('Owner Team') }}" />
                     <select id="team_owner_id" name="team_owner_id" wire:model.defer="team_owner_id" class="form-control">
                         <option value="">None</option>
                         @foreach (Auth::user()->allTeams() as $team)

@@ -10,7 +10,7 @@ class ButtonConfirmColumn extends LinkColumn
 {
     protected string $view = 'livewire.tables.includes.columns.button_confirm';
 
-    public function getContents(Model $row)
+    public function getContents(Model $row): \Illuminate\Contracts\View\View|string|null
     {
         if (! $this->hasTitleCallback()) {
             throw new DataTableConfigurationException('You must specify a title callback for an link column.');

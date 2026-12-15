@@ -15,8 +15,11 @@
 
         <!-- Scripts -->
         <script src="{{ mix('js/app.js') }}" defer></script>
+        @livewireStyles
     </head>
     <body class="bg-light font-sans antialiased">
         {{ $slot }}
+        {{-- Livewire 3 also provides Alpine (used by the two-factor challenge page). --}}
+        @livewireScripts
     </body>
 </html>

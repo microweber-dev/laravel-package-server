@@ -1,4 +1,4 @@
-<x-jet-action-section>
+<x-action-section>
     <x-slot name="title">
         {{ __('Credentials') }}
     </x-slot>
@@ -27,20 +27,20 @@
 
                 <div class="w-md-75">
                     <div class="form-group">
-                        <x-jet-label for="description" value="{{ __('Description') }}"/>
+                        <x-label for="description" value="{{ __('Description') }}"/>
 
-                        <x-jet-input id="description"
+                        <x-input id="description"
                                      type="text"
                                      class="{{ $errors->has('description') ? 'is-invalid' : '' }}"
                                      wire:model.defer="description"/>
 
-                        <x-jet-input-error for="description"/>
+                        <x-input-error for="description"/>
                     </div>
                 </div>
 
                 <div class="w-md-75 mt-3">
                     <div class="form-group">
-                        <x-jet-label for="authentication_type" value="{{ __('Authentication type') }}"/>
+                        <x-label for="authentication_type" value="{{ __('Authentication type') }}"/>
                         <select id="authentication_type" wire:model="authenticationType" class="form-control">
                             {{--  <option value="http-basic">HTTP Basic (Username/Password)</option>--}}
                             <option value="github-oauth">GitHub API Token</option>
@@ -55,15 +55,15 @@
 
                 <div class="w-md-75 mt-3">
                     <div class="form-group">
-                        <x-jet-label for="domain" value="{{ __('Domain name for which these credentials should be used') }}"/>
+                        <x-label for="domain" value="{{ __('Domain name for which these credentials should be used') }}"/>
 
-                        <x-jet-input id="domain"
+                        <x-input id="domain"
                                      type="text"
                                      class="{{ $errors->has('domain') ? 'is-invalid' : '' }}"
                                      wire:model.defer="domain"
                         />
 
-                        <x-jet-input-error for="domain"/>
+                        <x-input-error for="domain"/>
                     </div>
                 </div>
 
@@ -71,14 +71,14 @@
                 @if($authenticationType == 'github-oauth' || $authenticationType == 'gitlab-token')
                     <div class="w-md-75 mt-3">
                         <div class="form-group">
-                            <x-jet-label for="accessToken" value="{{ __('Access Token') }}"/>
+                            <x-label for="accessToken" value="{{ __('Access Token') }}"/>
 
-                            <x-jet-input id="accessToken"
+                            <x-input id="accessToken"
                                          type="text"
                                          class="{{ $errors->has('accessToken') ? 'is-invalid' : '' }}"
                                          wire:model.defer="authenticationData.accessToken"/>
 
-                            <x-jet-input-error for="accessToken"/>
+                            <x-input-error for="accessToken"/>
                         </div>
                     </div>
                 @endif
@@ -150,4 +150,4 @@
 
         </div>
     </x-slot>
-</x-jet-action-section>
+</x-action-section>

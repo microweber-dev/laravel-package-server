@@ -14,6 +14,12 @@ class MyPackagesShow extends Component
 {
     use AuthorizesRequests;
 
+    // Livewire 3 only passes declared properties to the view (Livewire 2 also passed dynamic ones).
+    public $charts_data;
+    public $check_background_job;
+    public $package;
+
+
     public $package_id;
     public $repository_url;
     public $team_ids = [];

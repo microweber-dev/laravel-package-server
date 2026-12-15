@@ -95,7 +95,7 @@
 
                         <div class="w-md-75 mb-4">
                             <div class="form-group">
-                                <x-jet-label for="period_stats" value="{{ __('Period stats') }}"/>
+                                <x-label for="period_stats" value="{{ __('Period stats') }}"/>
                                 <select id="period_stats" name="period_stats" wire:model="period_stats" class="form-control">
                                     <option value="hourly">Hourly</option>
                                     <option value="daily">Daily</option>

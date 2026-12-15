@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Helpers\PackageVersions;
 use App\Helpers\RepositoryMediaProcessHelper;
 use App\Helpers\SatisHelper;
 use App\Models\Credential;
@@ -79,6 +80,16 @@ class ProcessPackageSatisRsync implements ShouldQueue, ShouldBeUnique
 
         $packageJson = file_get_contents($this->satisRepositoryOutputPath.'/packages.json');
         $packageJson = json_decode($packageJson, true);
+        $built = (is_array($packageJson) && is_array($packageJson['packages'] ?? null)) ? $packageJson['packages'] : [];
+
+        // A build may hold only the pushed tag: merge it into the versions built before, then keep the newest
+        // PACKAGE_KEEP_VERSIONS tagged versions (and the dev branches).
+        $existing = json_decode((string) $packageModel->package_json, true);
+        $packageJson['packages'] = PackageVersions::trim(
+            PackageVersions::merge(is_array($existing) ? $existing : [], $built),
+            PackageVersions::keep()
+        );
+        $this->dropUnkeptOutput($packageJson['packages']);
 
         $latestVersion = SatisHelper::getLatestVersionFromPackage($packageJson['packages']);
         $latestVersionMetaData = SatisHelper::getMetaDataFromPackageVersion($latestVersion);
@@ -103,6 +114,40 @@ class ProcessPackageSatisRsync implements ShouldQueue, ShouldBeUnique
         $packageModel->clone_status = Package::CLONE_STATUS_SUCCESS;
         $packageModel->is_cloned = 1;
         $packageModel->save();
+
+        // Remove the versions no longer kept from public/dist and public/meta.
+        PackageVersions::prune(array_keys($packageJson['packages']), false, function ($line) {
+            Log::info('[package-versions] ' . $line);
+        });
+    }
+
+    /** Deletes the built zips and meta folders of versions that are not kept, so they are never copied to public. */
+    protected function dropUnkeptOutput(array $packages)
+    {
+        $output = rtrim($this->satisRepositoryOutputPath, '/');
+        $keep = ['dist' => [], 'meta' => []];
+        foreach (PackageVersions::referencedPaths($packages, $output) as $paths) {
+            $keep['dist'] = array_merge($keep['dist'], $paths['dist']);
+            $keep['meta'] = array_merge($keep['meta'], $paths['meta']);
+        }
+        $keepDist = array_flip($keep['dist']);
+        $keepMeta = array_flip($keep['meta']);
+
+        if (is_dir($output . '/dist')) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($output . '/dist', \FilesystemIterator::SKIP_DOTS));
+            foreach ($files as $file) {
+                if ($file->isFile() && !isset($keepDist[$file->getPathname()])) {
+                    @unlink($file->getPathname());
+                }
+            }
+        }
+        if (!empty($keepMeta)) {
+            foreach (glob($output . '/meta/*/*', GLOB_ONLYDIR) ?: [] as $folder) {
+                if (!isset($keepMeta[$folder])) {
+                    rmdir_recursive($folder, false);
+                }
+            }
+        }
     }
 
    /* public function failed($error)

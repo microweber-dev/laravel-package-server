@@ -17,6 +17,12 @@ class UpdateTeamPackageAccessPresets extends Component
 {
     use InteractsWithBanner;
 
+    // Livewire 3 only passes declared properties to the view (Livewire 2 also passed dynamic ones).
+    public $name;
+    public $presets;
+    public $whmcs_product_types;
+
+
     /**
      * The component's listeners.
      *

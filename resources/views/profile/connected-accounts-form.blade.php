@@ -1,4 +1,4 @@
-<x-jet-action-section>
+<x-action-section>
     <x-slot name="title">
         {{ __('Connected Accounts') }}
     </x-slot>
@@ -24,10 +24,10 @@
             @foreach ($this->providers as $provider)
                 @php
                     $account = null;
-                    $account = $this->accounts->where('provider', $provider)->first();
+                    $account = $this->accounts->where('provider', $provider['id'])->first();
                 @endphp
 
-                <x-connected-account provider="{{ $provider }}" created-at="{{ $account->created_at ?? null }}">
+                <x-connected-account provider="{{ $provider['id'] }}" created-at="{{ $account?->created_at }}">
                     <x-slot name="action">
                         @if (! is_null($account))
                             <div class="">
@@ -37,14 +37,14 @@
                                     </button>
                                 @endif
 
-                                @if (($this->accounts->count() > 1 || ! is_null($this->user->password)))
-                                    <x-jet-danger-button wire:click="confirmRemove({{ $account->id }})" wire:loading.attr="disabled" class="btn-sm">
+                                @if (($this->accounts->count() > 1 || ! is_null(auth()->user()->getAuthPassword())))
+                                    <x-danger-button wire:click="confirmRemoveAccount({{ $account->id }})" wire:loading.attr="disabled" class="btn-sm">
                                         {{ __('Remove') }}
-                                    </x-jet-danger-button>
+                                    </x-danger-button>
                                 @endif
                             </div>
                         @else
-                            <x-action-link class="btn btn-outline-dark btn-sm" href="{{ route('oauth.redirect', ['provider' => $provider]) }}">
+                            <x-action-link class="btn btn-outline-dark btn-sm" href="{{ route('oauth.redirect', ['provider' => $provider['id']]) }}">
                                 {{ __('Connect') }}
                             </x-action-link>
                         @endif
@@ -55,24 +55,30 @@
         </div>
 
         <!-- Logout Other Devices Confirmation Modal -->
-        <x-jet-dialog-modal wire:model="confirmingRemove">
+        <x-dialog-modal wire:model="confirmingAccountRemoval">
             <x-slot name="title">
                 {{ __('Remove Connected Account') }}
             </x-slot>
 
             <x-slot name="content">
-                {{ __('Please confirm your removal of this account - this action cannot be undone.') }}
+                {{ __('Please enter your password to confirm you would like to remove this account.') }}
+
+                <div class="mt-3 w-md-75">
+                    <x-input type="password" class="form-control" placeholder="{{ __('Password') }}" autocomplete="current-password"
+                             wire:model="password" wire:keydown.enter="removeConnectedAccount" />
+                    <x-input-error for="password" class="mt-2" />
+                </div>
             </x-slot>
 
             <x-slot name="footer">
-                <x-jet-secondary-button wire:click="$toggle('confirmingRemove')" wire:loading.attr="disabled">
+                <x-secondary-button wire:click="$toggle('confirmingAccountRemoval')" wire:loading.attr="disabled">
                     {{ __('Nevermind') }}
-                </x-jet-secondary-button>
+                </x-secondary-button>
 
-                <x-jet-danger-button class="" wire:click="removeConnectedAccount({{ $this->selectedAccountId }})" wire:loading.attr="disabled">
+                <x-danger-button class="" wire:click="removeConnectedAccount" wire:loading.attr="disabled">
                     {{ __('Remove Connected Account') }}
-                </x-jet-danger-button>
+                </x-danger-button>
             </x-slot>
-        </x-jet-dialog-modal>
+        </x-dialog-modal>
     </x-slot>
-</x-jet-action-section>
+</x-action-section>

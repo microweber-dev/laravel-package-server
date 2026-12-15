@@ -61,7 +61,7 @@
             <div class="w-md-75 mb-3">
                 <div class="form-group">
                     <div class="form-check">
-                        <x-jet-checkbox wire:model="add_from_existing" id="add_from_existing" value="1" />
+                        <x-checkbox wire:model="add_from_existing" id="add_from_existing" value="1" />
                         <label class="form-check-label" for="add_from_existing">
                             {{ __('Add from existing') }}
                         </label>

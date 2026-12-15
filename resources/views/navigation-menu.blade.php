@@ -11,22 +11,22 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <!-- Left Side Of Navbar -->
             <ul class="navbar-nav me-auto">
-                <x-jet-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
+                <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                     {{ __('Dashboard') }}
-                </x-jet-nav-link>
-                <x-jet-nav-link href="{{ route('my-packages') }}" :active="request()->routeIs('my-packages')">
+                </x-nav-link>
+                <x-nav-link href="{{ route('my-packages') }}" :active="request()->routeIs('my-packages')">
                     {{ __('General Packages') }}
-                </x-jet-nav-link>
-                <x-jet-nav-link href="{{ route('team-packages') }}" :active="request()->routeIs('team-packages')">
+                </x-nav-link>
+                <x-nav-link href="{{ route('team-packages') }}" :active="request()->routeIs('team-packages')">
                     @if(Auth::user()->currentTeam) {{ Auth::user()->currentTeam->name }} @endif {{ __('Packages') }}
-                </x-jet-nav-link>
+                </x-nav-link>
             </ul>
 
             <!-- Right Side Of Navbar -->
             <ul class="navbar-nav align-items-baseline">
                 <!-- Teams Dropdown -->
                 @if (Laravel\Jetstream\Jetstream::hasTeamFeatures())
-                    <x-jet-dropdown id="teamManagementDropdown">
+                    <x-dropdown id="teamManagementDropdown">
                         <x-slot name="trigger">
 
                             Team:
@@ -49,15 +49,15 @@
 
                             <!-- Team Settings -->
                             @if(Auth::user()->currentTeam)
-                            <x-jet-dropdown-link href="{{ route('teams.show', Auth::user()->currentTeam->id) }}">
+                            <x-dropdown-link href="{{ route('teams.show', Auth::user()->currentTeam->id) }}">
                                 {{ __('Team Settings') }}
-                            </x-jet-dropdown-link>
+                            </x-dropdown-link>
                             @endif
 
                             @can('create', Laravel\Jetstream\Jetstream::newTeamModel())
-                                <x-jet-dropdown-link href="{{ route('teams.create') }}">
+                                <x-dropdown-link href="{{ route('teams.create') }}">
                                     {{ __('Create New Team') }}
-                                </x-jet-dropdown-link>
+                                </x-dropdown-link>
                             @endcan
 
                             @if(Auth::user()->allTeams()->count() > 0)
@@ -69,19 +69,19 @@
                             </h6>
 
                             @foreach (Auth::user()->allTeams() as $team)
-                                <x-jet-switchable-team :team="$team" />
+                                <x-switchable-team :team="$team" />
                             @endforeach
                                 @endif
                         </x-slot>
-                    </x-jet-dropdown>
+                    </x-dropdown>
                 @endif
 
                 <!-- Settings Dropdown -->
                 @auth
-                    <x-jet-dropdown id="settingsDropdown">
+                    <x-dropdown id="settingsDropdown">
                         <x-slot name="trigger">
                             @if (Laravel\Jetstream\Jetstream::managesProfilePhotos())
-                                <img class="rounded-circle" width="32" height="32" src="{{ Auth::user()->profile_photo_url }}" alt="{{ Auth::user()->name }}" />
+                                <x-user-avatar :user="Auth::user()" :size="32" />
                             @else
                                 {{ Auth::user()->name }}
 
@@ -97,29 +97,29 @@
                                 {{ __('Manage Account') }}
                             </h6>
 
-                            <x-jet-dropdown-link href="{{ route('profile.show') }}">
+                            <x-dropdown-link href="{{ route('profile.show') }}">
                                 {{ __('Profile') }}
-                            </x-jet-dropdown-link>
+                            </x-dropdown-link>
 
                             @if (Laravel\Jetstream\Jetstream::hasApiFeatures())
-                                <x-jet-dropdown-link href="{{ route('api-tokens.index') }}">
+                                <x-dropdown-link href="{{ route('api-tokens.index') }}">
                                     {{ __('API Tokens') }}
-                                </x-jet-dropdown-link>
+                                </x-dropdown-link>
                             @endif
 
                             <hr class="dropdown-divider">
 
                             <!-- Authentication -->
-                            <x-jet-dropdown-link href="{{ route('logout') }}"
+                            <x-dropdown-link href="{{ route('logout') }}"
                                                  onclick="event.preventDefault();
                                                          document.getElementById('logout-form').submit();">
                                 {{ __('Log out') }}
-                            </x-jet-dropdown-link>
+                            </x-dropdown-link>
                             <form method="POST" id="logout-form" action="{{ route('logout') }}">
                                 @csrf
                             </form>
                         </x-slot>
-                    </x-jet-dropdown>
+                    </x-dropdown>
                 @endauth
             </ul>
         </div>

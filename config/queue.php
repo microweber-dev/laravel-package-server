@@ -66,7 +66,8 @@ return [
             'driver' => 'redis',
             'connection' => 'default',
             'queue' => env('REDIS_QUEUE', 'default'),
-            'retry_after' => (60 * 10),
+            // Longer than the workers' --timeout (3600 s): a long satis build must not be handed to a second worker.
+            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 4000),
             'block_for' => null,
             'after_commit' => false,
         ],

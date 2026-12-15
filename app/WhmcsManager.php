@@ -2,7 +2,7 @@
 
 namespace App;
 
-use Illuminate\Support\Facades\Config;
+use DarthSoup\WhmcsApi\Client;
 
 class WhmcsManager
 {
@@ -13,34 +13,42 @@ class WhmcsManager
         $this->config = $config;
     }
 
-    public function getProducts() {
+    /**
+     * A WHMCS API client for this team's settings (darthsoup/php-whmcs-api 1.x: the client is configured directly,
+     * the old whmcs.* config keys are not read any more).
+     */
+    public function client(): Client
+    {
+        $client = new Client();
+        // url() appends /includes/api.php itself.
+        $client->url(self::normalizeUrl((string) ($this->config['whmcs_url'] ?? '')));
 
-        if (isset($this->config['whmcs_auth_type'])) {
-            Config::set('whmcs.auth_type', $this->config['whmcs_auth_type']);
+        if (($this->config['whmcs_auth_type'] ?? '') === 'password') {
+            // The library sends md5(password), as WHMCS expects.
+            $client->authenticate((string) ($this->config['whmcs_username'] ?? ''), (string) ($this->config['whmcs_password'] ?? ''), Client::AUTH_LOGIN_CREDENTIALS);
+        } else {
+            $client->authenticate((string) ($this->config['whmcs_api_identifier'] ?? ''), (string) ($this->config['whmcs_api_secret'] ?? ''), Client::AUTH_API_CREDENTIALS);
         }
 
-        if (isset($this->config['whmcs_url'])) {
-            Config::set('whmcs.apiurl', $this->config['whmcs_url'] . '/includes');
+        return $client;
+    }
+
+    /**
+     * "members.example.com" or "https://members.example.com/" -> "https://members.example.com". Without a scheme
+     * the client reads the value as a path and fails with "Host can not be empty".
+     */
+    public static function normalizeUrl(string $url): string
+    {
+        $url = trim($url);
+        if ($url !== '' && !preg_match('~^https?://~i', $url)) {
+            $url = 'https://' . ltrim($url, '/');
         }
 
-        if (isset($this->config['whmcs_api_identifier'])) {
-            Config::set('whmcs.api.identifier', $this->config['whmcs_api_identifier']);
-        }
+        return rtrim($url, '/');
+    }
 
-        if (isset($this->config['whmcs_api_secret'])) {
-            Config::set('whmcs.api.secret', $this->config['whmcs_api_secret']);
-        }
-
-        if (isset($this->config['whmcs_username'])) {
-            Config::set('whmcs.password.username', $this->config['whmcs_username']);
-        }
-
-        if (isset($this->config['whmcs_password'])) {
-            Config::set('whmcs.password.password', $this->config['whmcs_password']);
-        }
-
-        $products = \Whmcs::GetProducts();
-
-        return $products;
+    public function getProducts()
+    {
+        return $this->client()->orders()->getProducts();
     }
 }

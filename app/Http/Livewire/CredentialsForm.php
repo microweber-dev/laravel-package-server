@@ -50,9 +50,11 @@ class CredentialsForm extends Component
              $this->domain = 'gitlab.com';
         }
 
-        $this->credentials = $user->credentials()->get();
-
-        return view('profile.credentials-form');
+        // Passed as view data (Livewire 3 does not hand undeclared properties to the view), not as a public
+        // property, so the credentials' tokens never go into the page's Livewire state.
+        return view('profile.credentials-form', [
+            'credentials' => $user->credentials()->get(),
+        ]);
     }
 
     public function showCredentialsForm()

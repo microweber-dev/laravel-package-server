@@ -21,6 +21,9 @@ class Kernel extends ConsoleKernel
 
         // This is run frequently
         $schedule->command('package-builder:queue-waiting-packages')->everyMinute();
+
+        // Keep only the newest PACKAGE_KEEP_VERSIONS versions of each package on disk and in packages.json
+        $schedule->command('package-builder:delete-old-package-files')->dailyAt('03:30')->withoutOverlapping();
     }
 
     /**

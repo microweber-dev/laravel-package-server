@@ -25,6 +25,11 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\TextFilter;
 
 class TeamPackagesTable extends DataTableComponent
 {
+
+    // Livewire 3 only passes declared properties to the view (Livewire 2 also passed dynamic ones).
+    public $check_background_job;
+    public $refresh;
+
     protected $model = TeamPackage::class;
     public array $perPageAccepted = [10, 25, 50, 100, 200];
 

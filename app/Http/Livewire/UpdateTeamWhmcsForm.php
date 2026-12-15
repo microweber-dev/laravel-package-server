@@ -51,21 +51,25 @@ class UpdateTeamWhmcsForm extends Component
 
         $this->team->settings()->apply((array)$this->settings);
 
-        $this->emit('saved');
-        $this->emit('refresh-navigation-menu');
+        $this->dispatch('saved');
+        $this->dispatch('refresh-navigation-menu');
 
         $this->getConnectionStatus();
     }
 
     public function getConnectionStatus()
     {
+        if (trim((string) ($this->settings['whmcs_url'] ?? '')) === '') {
+            $this->connection_status = ['not_configured' => true];
+            return;
+        }
 
         $whmcsManger = new WhmcsManager($this->settings);
 
         try {
             $checkConnection = $whmcsManger->getProducts();
-        } catch (\Exception $e) {
-            $this->connection_status = $e->getMessage();
+        } catch (\Throwable $e) {
+            $this->connection_status = ['message' => "Can't connect to the WHMCS: " . $e->getMessage()];
             return;
         }
 
@@ -79,7 +83,7 @@ class UpdateTeamWhmcsForm extends Component
             return;
         }
 
-        $this->connection_status['success'] = true;
+        $this->connection_status = ['success' => true];
     }
 
     /**

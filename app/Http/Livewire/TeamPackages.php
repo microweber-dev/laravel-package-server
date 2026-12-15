@@ -17,6 +17,11 @@ class TeamPackages extends Component
 {
     use AuthorizesRequests;
 
+    // Livewire 3 only passes declared properties to the view (Livewire 2 also passed dynamic ones).
+    public $confirming_is_paid;
+    public $confirming_is_visible;
+
+
     public $team;
     public $keyword = '';
     public $check_background_job = false;

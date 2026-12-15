@@ -18,6 +18,12 @@ class TeamPackagesEdit extends Component
 {
     use AuthorizesRequests;
 
+    // Livewire 3 only passes declared properties to the view (Livewire 2 also passed dynamic ones).
+    public $package;
+    public $package_access_presets;
+    public $team;
+
+
     public $team_package_id;
     public $package_id;
     public $is_visible;

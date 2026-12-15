@@ -9,7 +9,10 @@ class HtmlColumn extends Column
 {
     protected string $view = 'livewire.tables.includes.columns.html';
 
-    public function __construct(string $title, string $from = null)
+    /** @var callable|null */
+    protected $outputHtmlCallback = null;
+
+    public function __construct(string $title, ?string $from = null)
     {
         parent::__construct($title, $from);
 
@@ -28,7 +31,7 @@ class HtmlColumn extends Column
         return $this->view;
     }
 
-    public function getContents(Model $row)
+    public function getContents(Model $row): \Illuminate\Contracts\View\View|string|null
     {
         return view($this->getView())
             ->withColumn($this)

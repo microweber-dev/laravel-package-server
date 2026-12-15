@@ -1,4 +1,4 @@
-<x-jet-action-section>
+<x-action-section>
     <x-slot name="title">
         {{ __('Package Access Presets') }}
     </x-slot>
@@ -26,14 +26,14 @@
 
                 <div class="w-md-75">
                     <div class="form-group">
-                        <x-jet-label for="name" value="{{ __('Name') }}"/>
+                        <x-label for="name" value="{{ __('Name') }}"/>
 
-                        <x-jet-input id="name"
+                        <x-input id="name"
                                      type="text"
                                      class="{{ $errors->has('name') ? 'is-invalid' : '' }}"
                                      wire:model.defer="name"/>
 
-                        <x-jet-input-error for="name"/>
+                        <x-input-error for="name"/>
                     </div>
                 </div>
 
@@ -55,14 +55,14 @@
 
                     <div class="w-md-75">
                         <div class="form-group">
-                            <x-jet-label for="buy_url" value="{{ __('Buy Url') }}"/>
+                            <x-label for="buy_url" value="{{ __('Buy Url') }}"/>
 
-                            <x-jet-input id="buy_url"
+                            <x-input id="buy_url"
                                          type="text"
                                          class="{{ $errors->has('buy_url') ? 'is-invalid' : '' }}"
                                          wire:model.defer="buy_url" />
 
-                            <x-jet-input-error for="buy_url"/>
+                            <x-input-error for="buy_url"/>
                         </div>
                     </div>
 
@@ -108,4 +108,4 @@
 
         </div>
     </x-slot>
-</x-jet-action-section>
+</x-action-section>
